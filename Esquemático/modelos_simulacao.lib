@@ -1,0 +1,35 @@
+* Modelos simplificados, usados somente na simulacao do LTspice.
+* Nao representam o hardware real: servem para o esquema "fechar" e simular.
+
+* ESP32 DevKit da Central BLE + Wi-Fi:
+*  - regulador interno (VIN -> 3V3)
+*  - botoes com pull-up interno (~45k)
+*  - saidas como fontes de 3,3 V com ~30 ohms (impedancia tipica do GPIO):
+*    LED = PWM 5 kHz a 50 %, buzzer liga em 2 ms, rele liga em 4 ms
+.subckt ESP32_HUB BTN_LED BTN_BUZ BTN_RELE SDA SCL LED BUZ RELE VIN V33 GNDP
+R_VIN VIN GNDP 250
+V_REG V33 GNDP 3.3
+R_B1 V33 BTN_LED 45k
+R_B2 V33 BTN_BUZ 45k
+R_B3 V33 BTN_RELE 45k
+R_SDA SDA GNDP 100Meg
+R_SCL SCL GNDP 100Meg
+V_LED nLED GNDP PULSE(0 3.3 0 10n 10n 100u 200u)
+R_LED nLED LED 30
+V_BUZ nBUZ GNDP PULSE(0 3.3 2m 1u 1u 1 2)
+R_BUZ nBUZ BUZ 30
+V_REL nREL GNDP PULSE(0 3.3 4m 1u 1u 1 2)
+R_REL nREL RELE 30
+.ends ESP32_HUB
+
+* OLED SSD1306 I2C (o modulo traz pull-ups de SDA/SCL)
+.subckt OLED_I2C SDA SCL VCC GNDP
+R_VCC VCC GNDP 5k
+R_SDA VCC SDA 10k
+R_SCL VCC SCL 10k
+.ends OLED_I2C
+
+* Botao normalmente aberto
+.subckt BTN P1 P2
+R1 P1 P2 1G
+.ends BTN

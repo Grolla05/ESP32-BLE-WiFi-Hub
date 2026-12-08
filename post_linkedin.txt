@@ -1,0 +1,21 @@
+Um LED, um buzzer e um relé. Três jeitos de mandar neles ao mesmo tempo. 📡
+
+Montei uma central de automação no ESP32 em que botões físicos, Bluetooth Low Energy e uma API REST pelo Wi-Fi controlam o mesmo estado, e todos enxergam sempre a mesma coisa.
+
+O que tem no projeto:
+• BLE GATT com NimBLE: uma característica por atuador (read, write e notify)
+• API REST no próprio ESP32: GET/POST /api/state + página de controle
+• Um único estado alterado por uma única função, aplicaComando(origem, comando)
+• Fila do FreeRTOS entre os callbacks do BLE (que rodam em outra task) e o loop, para não ter condição de corrida
+• Regras de prioridade: o botão físico vence o celular por 3 s, comandos atrasados na fila são descartados e, fora disso, vale o último
+• Toda mudança notifica o BLE, atualiza a OLED e aparece no REST, venha de onde vier
+• Lógica separada do hardware, com 65 testes automatizados (Unity) e CI no GitHub Actions compilando o firmware a cada push
+• Esquemático no LTspice com os drivers de transistor e o diodo de roda livre do relé
+
+O que mais me chamou atenção: Wi-Fi e Bluetooth dividem a mesma antena no ESP32, por fatias de tempo. Dá para usar os dois juntos, mas com latência maior, RAM contada (NimBLE no lugar do Bluedroid) e um detalhe que derruba o firmware: com BLE ligado, não dá para desligar o modem sleep do Wi-Fi.
+
+Código, esquemático e documentação no GitHub: https://github.com/Grolla05/ESP32-BLE-WiFi-Hub
+
+[adicionar foto/vídeo da montagem]
+
+#ESP32 #Arduino #IoT #Bluetooth #BLE #FreeRTOS #Embedded #EngenhariaDeControleEAutomação #Maker #Portfólio
