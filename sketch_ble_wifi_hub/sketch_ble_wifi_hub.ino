@@ -26,6 +26,7 @@
  * WiFi.setSleep(false) com o BLE ligado: o IDF aborta ("Should enable WiFi
  * modem sleep when both WiFi and Bluetooth are enabled").
  *
+ * Partição: Minimal SPIFFS (1.9MB APP with OTA) — na padrão o binário ocupa 93% do slot.
  * Lógica testável em estado.*, comando_parser.*, serializacao.*, debounce.*
  * (C++ puro, ver tests/). Credenciais: copie secrets_example.h para secrets.h.
  */

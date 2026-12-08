@@ -146,7 +146,9 @@ O ESP32 tem **um rádio e uma antena** de 2,4 GHz para os dois protocolos. O ESP
 
 - **NimBLE em vez do Bluedroid.** A pilha BLE padrão do core (Bluedroid) usa por volta de 100 KB a mais de RAM e bem mais flash; junto com Wi-Fi + `WebServer` o heap fica apertado. O NimBLE-Arduino resolve as duas coisas.
 - **RAM:** o firmware imprime no Serial o heap livre antes e depois de ligar os rádios (`ESP.getFreeHeap()` / `getMinFreeHeap()`), e a OLED mostra o heap ao vivo. É o número para conferir na placa, junto com o teste de 1 h sem queda de heap.
-- **Partição:** o CI compila com o esquema padrão *Default 4MB with spiffs*, que tem **dois slots de app de 1,25 MB**, o que mantém **OTA possível**. Se o firmware crescer além disso, troque para *Minimal SPIFFS (1.9MB APP with OTA)*, que também preserva OTA. Evite *Huge APP*, que elimina o segundo slot.
+- **Flash (medido no CI):** o firmware tem **1.225.312 bytes**. Na partição padrão *Default 4MB with spiffs* (slots de app de 1,25 MB) isso dá **93%** do slot, margem curta demais para crescer. Por isso o projeto usa **Minimal SPIFFS (1.9MB APP with OTA)**: o mesmo binário ocupa cerca de 63% do slot e os **dois slots de app continuam existindo, então OTA segue possível**. Evite *Huge APP*, que elimina o segundo slot.
+- **RAM estática (medida no CI):** 56 KB de variáveis globais (17%), sobrando ~265 KB para heap/pilhas antes de Wi-Fi e BLE alocarem seus buffers em tempo de execução.
+- **No Arduino IDE:** *Ferramentas → Partition Scheme → Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)*. O `sketch.yaml` já fixa isso para o `arduino-cli`.
 - O estado inteiro é uma `struct` de poucos bytes; nada de `String` na lógica, e as respostas JSON são montadas em buffers fixos.
 
 ---
@@ -166,7 +168,7 @@ sketch_ble_wifi_hub/
 
 Bibliotecas: `NimBLE-Arduino 2.2.3`, `ArduinoJson 7.4.2`, `Adafruit SSD1306`, `Adafruit GFX` (versões exatas no `sketch.yaml`). `WiFi` e `WebServer` vêm com o core.
 
-**Para gravar:** copie `secrets_example.h` para `secrets.h`, preencha SSID/senha (rede 2,4 GHz), selecione **ESP32 Dev Module** no Arduino IDE (core 3.x) e grave. O IP aparece no Serial e na OLED.
+**Para gravar:** copie `secrets_example.h` para `secrets.h`, preencha SSID/senha (rede 2,4 GHz), selecione **ESP32 Dev Module** no Arduino IDE (core 3.x), escolha a partição **Minimal SPIFFS (1.9MB APP with OTA)** e grave. O IP aparece no Serial e na OLED.
 
 ## 🧪 Testes
 

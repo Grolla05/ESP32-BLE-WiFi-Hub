@@ -1,9 +1,11 @@
 # Perfil do arduino-cli usado pelo CI: core e bibliotecas com versão fixa.
 # Ao adicionar uma biblioteca no sketch, adicione aqui também (nome exato do Library Manager).
-# Partição: padrão "Default 4MB with spiffs" (2 slots de app de 1,25 MB = OTA possível).
+# Partição: "Minimal SPIFFS (1.9MB APP with OTA)". Com a padrão (2x 1,25 MB) o firmware
+# ocupava 93% do slot; aqui sobra folga e os dois slots de app mantêm o OTA possível.
+# No Arduino IDE: Ferramentas > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS).
 profiles:
   ci:
-    fqbn: esp32:esp32:esp32
+    fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs
     platforms:
       - platform: esp32:esp32 (3.1.1)
         platform_index_url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
